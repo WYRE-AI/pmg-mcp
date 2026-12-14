@@ -9,6 +9,8 @@
 - gitleaks allowlist narrowed from whole test/smoke paths to the specific fake fixture values.
 
 ### Security
+
+- Bump vite to 8.4.3 (via lockfile refresh) to fix CVE-2026-140097 / GHSA-p4f5-76q4-ffq7 in the dev server (WYREAI-2194).
 - Gateway mode requires `CONDUIT_S2S_SECRET` >= 32 chars and rejects placeholders at startup.
 - `MCP_ALLOWED_HOSTS` Host-header check (DNS-rebinding protection) before `/mcp`; 1 MiB body limit (413).
 - Path parameters are now actually substituted (previously `{param}` never matched) with percent-encoding and rejection of empty/`.`/`..`/`/` values.
