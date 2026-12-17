@@ -53,3 +53,31 @@ The server exposes exactly 88 Proxmox Mail Gateway API tools: 55 read, 17 write,
 PMG is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0), offered by Proxmox Server Solutions GmbH. This MCP is an independent client of PMG's documented REST API. No PMG code is copied; the endpoint list was derived from the public API schema. This MCP is MIT-licensed like the other `*-mcp` repositories.
 
 Any upstream contribution would fall under the AGPL-3.0 and the Proxmox Contributor Agreement. Please ask before contributing.
+
+## Verifying the image
+
+Release images on `ghcr.io/wyre-ai/pmg-mcp` are signed with
+[cosign](https://docs.sigstore.dev/cosign/overview/) keyless signing (Sigstore,
+GitHub OIDC) by the shared
+[release workflow](https://github.com/WYRE-AI/reusable-workflows#verifying-the-image).
+Releases published before signing was turned on are not signed.
+
+**cosign v3 or later is required.** Images are signed with cosign v3, which uses
+the new Sigstore bundle format; cosign v2 does not find the signature.
+
+Resolve the tag to a digest, then verify the digest:
+
+```bash
+IMAGE=ghcr.io/wyre-ai/pmg-mcp
+DIGEST=$(docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Manifest.Digest}}' | tr -d '"')
+
+cosign verify "$IMAGE@$DIGEST" \
+  --certificate-identity-regexp '^https://github\.com/WYRE-AI/reusable-workflows/\.github/workflows/mcp-server-release\.yml@.+$' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-github-workflow-repository WYRE-AI/pmg-mcp \
+  --certificate-github-workflow-ref refs/heads/main \
+  --certificate-github-workflow-trigger push
+```
+
+Deploy by the `@sha256:...` digest, not a tag. Each release's workflow summary
+prints the digest and this command with the values filled in.

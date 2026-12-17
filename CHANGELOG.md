@@ -26,3 +26,8 @@
 
 ### Added
 - Gateway-mode regression tests and an HTTP gateway smoke check; `.gitleaks.toml` allowlisting fake test credentials.
+
+### Changed
+
+- Release images are now signed with cosign keyless signing (Sigstore, GitHub OIDC), by digest. The release workflow pin moves to `WYRE-AI/reusable-workflows@4c8ca03`, and the caller grants `actions: read` where it was missing. See "Verifying the image" in the README.
+
