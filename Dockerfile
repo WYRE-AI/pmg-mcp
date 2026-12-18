@@ -7,6 +7,10 @@ COPY . .
 RUN npm run build
 
 FROM node:22-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914 AS production
+
+# Pull patched busybox (1.37.0-r35+) for CVE-2026-124747, CVE-2026-38753,
+# CVE-2026-38755 and CVE-2025-60876; the node:22-alpine base still ships 1.37.0-r31
+RUN apk upgrade --no-cache busybox busybox-binsh
 RUN addgroup -g 1001 -S appuser && adduser -S appuser -u 1001 -G appuser
 WORKDIR /app
 COPY package*.json ./
