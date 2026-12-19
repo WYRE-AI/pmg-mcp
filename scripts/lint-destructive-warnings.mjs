@@ -19,6 +19,11 @@ const DESTRUCTIVE_VERBS = [
   'quarantine_delete', 'quarantine_release',
 ];
 
+const DESTRUCTIVE_ACTION_VALUES = new Set([
+  'delete', 'remove', 'destroy', 'wipe', 'purge', 'drop',
+  'disable', 'deactivate', 'suspend', 'revoke', 'offboard', 'terminate',
+]);
+
 const SKIP_PATTERNS = [
   /_dropdown\b/, /_list\b/, /_search\b/, /_get\b/,
   /quarantine_list/, /quarantine_search/,
@@ -62,10 +67,20 @@ for (const root of roots) {
       const lower = toolName.toLowerCase();
 
       if (SKIP_PATTERNS.some(p => p.test(lower))) continue;
-      if (!DESTRUCTIVE_VERBS.some(v => lower.includes(v))) continue;
-
       const window = src.slice(match.index, match.index + 1200);
-      const hasWarningPrefix = /⚠\s*(DESTRUCTIVE|HIGH-IMPACT)/.test(window);
+      const actionEnumMatch = window.match(/"action"\s*:\s*\{[\s\S]*?"enum"\s*:\s*\[([^\]]*)\]/);
+      const actionValues = actionEnumMatch
+        ? actionEnumMatch[1].split(',').map((action) => action.trim().replace(/^"|"$/g, ''))
+        : [];
+      const actionIsDestructive = actionValues.some((action) => DESTRUCTIVE_ACTION_VALUES.has(action));
+      const forceMatch = window.match(/"force"\s*:\s*\{[\s\S]*?"description"\s*:\s*"([^"]*)"/);
+      const forceCanOverwrite = forceMatch ? /overwrite/i.test(forceMatch[1]) : false;
+      const isDestructive =
+        DESTRUCTIVE_VERBS.some((verb) => lower.includes(verb)) || actionIsDestructive || forceCanOverwrite;
+
+      if (!isDestructive) continue;
+
+      const hasWarningPrefix = /⚠\s*(DESTRUCTIVE|HIGH-IMPACT)/.test(window) || /destructive\s*:\s*true/.test(window);
       const hasDestructiveHint = /destructiveHint\s*:\s*true|destructive\s*:\s*true/.test(window);
 
       if (!hasWarningPrefix || !hasDestructiveHint) {

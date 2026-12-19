@@ -38,6 +38,7 @@
   "license": "Apache-2.0",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.1",
+    "dotenv": "^16.6.1",
     "undici": "^7.16.0"
   },
   "devDependencies": {
@@ -50,7 +51,7 @@
     "vitest": "^5.0.2"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=20.18.1"
   },
   "allowScripts": {
     "esbuild@0.25.12": true

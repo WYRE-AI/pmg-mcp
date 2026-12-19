@@ -30,6 +30,9 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import { config } from "dotenv";
+
+config();
 import { listTools, callTool } from "./utils/handler.js";
 import type { PmgCredentials } from "./utils/types.js";
 import { getCredentials, getBaseUrl } from "./utils/client.js";

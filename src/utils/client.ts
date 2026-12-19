@@ -222,6 +222,31 @@ function pathParamNames(endpoint: EndpointSpec): string[] {
   return [...endpoint.path.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
 }
 
+function validateArgs(endpoint: EndpointSpec, args: Record<string, unknown>): string | undefined {
+  for (const [key, param] of Object.entries(endpoint.params)) {
+    const value = args[key];
+    if (value === undefined) {
+      if (param.optional === false) return `Missing required parameter "${key}".`;
+      continue;
+    }
+    if (param.type === "string") {
+      if (typeof value !== "string") return `Invalid value for parameter "${key}": expected a string.`;
+    } else if (param.type === "integer") {
+      if (typeof value !== "number" || !Number.isInteger(value)) {
+        return `Invalid value for parameter "${key}": expected an integer.`;
+      }
+    } else if (param.type === "number") {
+      if (typeof value !== "number") return `Invalid value for parameter "${key}": expected a number.`;
+    } else if (param.type === "boolean") {
+      if (typeof value !== "boolean") return `Invalid value for parameter "${key}": expected a boolean.`;
+    }
+    if (param.enum && param.enum.length > 0 && !param.enum.includes(String(value))) {
+      return `Invalid value for parameter "${key}": must be one of ${param.enum.join(", ")}.`;
+    }
+  }
+  return undefined;
+}
+
 /**
  * Substitute `{param}` placeholders on the RAW path template, before any URL
  * is constructed (new URL() would percent-encode the braces and break the
@@ -258,6 +283,8 @@ export async function execute(
     return errorResult("config", error instanceof Error ? error.message : String(error));
   }
   const pathParams = new Set(pathParamNames(endpoint));
+  const validationError = validateArgs(endpoint, args);
+  if (validationError) return errorResult("config", validationError);
   // Forward only declared, non-path params; undeclared arguments are dropped.
   const fields = new URLSearchParams();
   for (const [key, value] of Object.entries(args)) {

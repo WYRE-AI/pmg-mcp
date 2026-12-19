@@ -17,6 +17,8 @@ npm run smoke
 
 Copy `.env.example` to `.env` and set:
 
+`npm start` loads `.env` automatically; export the variables before starting the server if you prefer not to use a local `.env` file.
+
 ```bash
 PMG_BASE_URL=https://pmg.example.com:8006
 PMG_USERNAME=mcp@pmg
@@ -50,6 +52,6 @@ The server exposes exactly 88 Proxmox Mail Gateway API tools: 55 read, 17 write,
 
 ## Upstream license
 
-PMG is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0), offered by Proxmox Server Solutions GmbH. This MCP is an independent client of PMG's documented REST API. No PMG code is copied; the endpoint list was derived from the public API schema. This MCP is MIT-licensed like the other `*-mcp` repositories.
+PMG is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0), offered by Proxmox Server Solutions GmbH. This MCP is an independent client of PMG's documented REST API. No PMG code is copied; the endpoint list was derived from the public API schema. This MCP is licensed under Apache-2.0.
 
 Any upstream contribution would fall under the AGPL-3.0 and the Proxmox Contributor Agreement. Please ask before contributing.

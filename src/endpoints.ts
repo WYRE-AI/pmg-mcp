@@ -483,7 +483,7 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
     method: "GET",
     path: "/statistics/maildistribution",
     tier: "read",
-    description: "Get the count of spam mails grouped by spam score. Count for score 10 includes mails with spam score > 10.",
+    description: "Get incoming and outgoing mail amounts per hour for the selected period.",
     destructive: false,
     params: {"day":{"type":"integer","optional":true,"description":"Day of month. Get statistics for a single day.","minimum":1,"maximum":31},"endtime":{"type":"integer","optional":true,"description":"Only consider entries older than 'endtime' (unix epoch). This is set to '<start> + 1day' by default.","minimum":1},"month":{"type":"integer","optional":true,"description":"Month. You will get statistics for the whole month if you do not specify a day.","minimum":1,"maximum":12},"starttime":{"type":"integer","optional":true,"description":"Only consider entries newer than 'starttime' (unix epoch). Default is 'now - 1day'.","minimum":0},"year":{"type":"integer","optional":true,"description":"Year. Defaults to current year. You will get statistics for the whole year if you do not specify a month or day.","minimum":1900,"maximum":3000}} as Record<string, ParamSpec>,
   },
@@ -691,7 +691,7 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
     path: "/config/dkim/selector",
     tier: "admin",
     description: "Generate a new private key for selector. All future mail will be signed with the new key!",
-    destructive: false,
+    destructive: true,
     params: {"force":{"type":"boolean","optional":true,"description":"Overwrite existing key"},"keysize":{"type":"integer","optional":false,"description":"Number of bits for the RSA-Key","minimum":1024},"selector":{"type":"string","optional":false,"description":"DKIM Selector","format":"dns-name"}} as Record<string, ParamSpec>,
   },
   {
@@ -745,7 +745,7 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
     path: "/quarantine/content",
     tier: "admin",
     description: "Execute quarantine actions.",
-    destructive: false,
+    destructive: true,
     params: {"action":{"type":"string","optional":false,"enum":["welcomelist","blocklist","whitelist","blacklist","deliver","delete","mark-seen","mark-unseen"],"description":"Action - specify what you want to do with the mail."},"id":{"type":"string","optional":false,"description":"Unique IDs, separate with ;"}} as Record<string, ParamSpec>,
   },
   {
@@ -772,7 +772,7 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
     path: "/nodes/{node}/postfix/queue/{queue}",
     tier: "admin",
     description: "Perform an action on the given queue IDs (delete/deliver).",
-    destructive: false,
+    destructive: true,
     params: {"action":{"type":"string","optional":false,"enum":["delete","deliver"],"description":"Operation to perform on the given IDs."},"ids":{"type":"string","optional":false,"description":"Queue ID(s).","format":"pmg-postfix-queue-id-list"},"node":{"type":"string","optional":false,"description":"The cluster node name.","format":"pve-node"},"queue":{"type":"string","optional":false,"enum":["deferred","active","incoming","hold"],"description":"Postfix queue name."}} as Record<string, ParamSpec>,
   },
   {

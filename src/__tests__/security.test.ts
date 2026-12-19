@@ -340,15 +340,26 @@ describe("only declared params are forwarded", () => {
     if (!get) throw new Error("no GET endpoint with query params");
     const declared = Object.keys(get.params).find((k) => !get.path.includes(`{${k}}`)) as string;
     const args: Record<string, unknown> = { evil: "1", __proto__x: "2" };
-    for (const k of Object.keys(get.params)) args[k] = k === declared ? "5" : "v";
+    for (const k of Object.keys(get.params)) {
+      const type = get.params[k]?.type;
+      const value = type === "integer" ? 5 : type === "boolean" ? true : "5";
+      args[k] = value;
+    }
     await execute(get, args, creds);
     const q = new URL(log.at(-1)?.url ?? "").searchParams;
     expect(q.has("evil")).toBe(false);
-    expect(q.get(declared)).toBe("5");
+    expect(q.get(declared)).toBe("true");
 
     log.length = 0;
     await execute(endpoint("pmg_domain_create"), { domain: "example.com", comment: "c", evil: "1" }, creds);
     expect(log.at(-1)?.init.body).toBe("domain=example.com&comment=c");
+  });
+
+  it("rejects arguments that do not match the advertised input schema", async () => {
+    const result = await execute(endpoint("pmg_quarantine_welcome_delete"), { address: ["user@example.com"] }, creds);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error?.kind).toBe("config");
+    expect(result.error?.message).toMatch(/Invalid value for parameter "address"/);
   });
 });
 
