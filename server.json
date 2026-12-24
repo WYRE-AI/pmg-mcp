@@ -5,7 +5,7 @@
   "description": "MCP server for the Proxmox Mail Gateway REST API.",
   "repository": {
     "url": "https://github.com/WYRE-AI/pmg-mcp",
-    "source": "https://github.com/WYRE-AI/pmg-mcp"
+    "source": "github"
   },
   "version": "0.0.0",
   "websiteUrl": "https://github.com/WYRE-AI/pmg-mcp",
